@@ -1,34 +1,47 @@
-## Dataset, Storage & EDA Scope
+# USGS Earthquake Catalog — ETL + EDA + scikit-learn Pipeline
 
-- **Dataset choice:** USGS FDSN Event API (GeoJSON feed) provides real-world, continuously updated seismic records with coordinates, depth, magnitude, and tsunami flags—ideal for testing schema validation, deduplication, and geospatial/temporal EDA without requiring a paid API key.
-- **Storage target:** SQLite (`data/earthquakes.db`) is the primary load target because a primary key on `event_id` plus delete-and-insert upsert makes reruns idempotent. For rubric/export compatibility, a deduplicated CSV snapshot (`data/earthquakes_clean.csv`, written with `index=False`) can also be generated.
-- **EDA plan:** Audit missing magnitudes and negative depths, inspect magnitude distributions, map epicenters (longitude vs. latitude), compare depth against magnitude, track daily UTC event counts, and surface the top 10 strongest events.
+## Dataset, storage, and EDA (Project 1)
 
-# USGS Earthquake Catalog ETL & EDA
+- **Dataset:** USGS FDSN Event API GeoJSON (`/fdsnws/event/1/query`). Real, continuously updated seismic events with coordinates, depth, magnitude, and tsunami flags. Good for schema validation, deduplication, and geospatial/temporal EDA.
+- **API key:** USGS is a public catalog, but the client identifier still lives in `.env` as `USGS_API_KEY` and is loaded with **pydantic-settings** (never hardcoded). It is sent as the `User-Agent` header so the key never appears in notebooks or git.
+- **Load target:** SQLite (`data/earthquakes.db`) with a primary key on `event_id`, plus a CSV snapshot (`data/earthquakes_clean.csv`) written with `to_csv(..., index=False)`. Both are idempotent: a rerun upserts by `event_id` and does not append duplicates.
+- **EDA:** Missing magnitudes / negative depths, magnitude distribution, epicenter map, depth vs magnitude, daily UTC counts, and top events. Follow-up questions are answered live with pandas.
 
-An end-to-end Python ETL pipeline and exploratory data analysis (EDA) workflow for USGS earthquake events. It extracts GeoJSON snapshots from the USGS FDSN Event API, validates records with Pydantic, quarantines invalid payloads, transforms/deduplicates data with pandas, upserts idempotently into SQLite via SQLAlchemy, and visualizes results in Jupyter.
+## Project 2 (scikit-learn)
 
-## Project Structure
+Binary classification: `target = (mag >= 4.0)`. One `Pipeline` (ColumnTransformer preprocessing + model), `RandomizedSearchCV` with `StratifiedKFold`, held-out test evaluation, model saved and reloaded with **joblib**.
+
+## Setup (runs on your laptop)
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+Edit `.env` and set `USGS_API_KEY` to any personal identifier (do not commit `.env`).
+
+```bash
+python main.py
+jupyter notebook notebooks/eda.ipynb
+jupyter notebook notebooks/ML_Pipeline.ipynb
+```
+
+## Project structure
 
 ```text
-Earthquake Catalog/
-├── config/
-│   └── settings.py          # Loads .env and resolves paths/parameters
-├── data/
-│   ├── earthquakes.db       # SQLite database (gitignored)
-│   ├── raw/                 # Timestamped GeoJSON snapshots (gitignored)
-│   └── quarantine/          # Invalid records rejected by Pydantic (gitignored)
-├── notebooks/
-│   └── eda.ipynb            # Exploratory data analysis & plots
-├── src/
-│   ├── __init__.py
-│   ├── extract.py           # Retrying API client & raw snapshot saver
-│   ├── models.py            # Pydantic validation schema
-│   ├── transform.py         # Flattening, quarantine, deduplication & features
-│   ├── load.py              # Idempotent SQLite table creation & upsert
-│   └── pipeline.py          # End-to-end orchestration
-├── .env                     # Local environment config (gitignored)
-├── .env.example             # Template environment config
-├── .gitignore
-├── main.py                  # CLI entry point
-└── requirements.txt
+├── config/settings.py       # pydantic-settings BaseSettings from .env
+├── data/earthquakes_clean.csv
+├── models/earthquake_pipeline.joblib
+├── notebooks/eda.ipynb
+├── notebooks/ML_Pipeline.ipynb
+├── src/extract.py
+├── src/models.py            # Pydantic EarthquakeRecord + Field constraints
+├── src/transform.py
+├── src/load.py              # SQLite upsert + CSV (index=False)
+├── src/pipeline.py
+├── main.py
+├── requirements.txt
+└── .env.example
+```

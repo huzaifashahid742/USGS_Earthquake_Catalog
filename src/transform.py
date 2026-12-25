@@ -1,8 +1,10 @@
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+
 import pandas as pd
 from pydantic import ValidationError
+
 from src.models import EarthquakeRecord
 
 
@@ -61,22 +63,20 @@ def save_quarantine(quarantined: list[dict], quarantine_dir: Path) -> Path | Non
 
 
 def clean_and_transform(df: pd.DataFrame) -> pd.DataFrame:
+    """Missing values, duplicates, and types. Callers should log row counts before/after."""
     if df.empty:
         return df
 
     df = df.copy()
 
-    # 1. Deduplicate by event_id (keep most recently updated record)
     df["updated_ms"] = pd.to_numeric(df["updated_ms"], errors="coerce")
     df = df.sort_values("updated_ms", ascending=False, na_position="last")
     df = df.drop_duplicates(subset=["event_id"], keep="first")
 
-    # 2. Enforce numeric/string types cleanly
     for col in ["mag", "longitude", "latitude", "depth_km"]:
         df[col] = pd.to_numeric(df[col], errors="coerce")
     df["tsunami"] = pd.to_numeric(df["tsunami"], errors="coerce").fillna(0).astype(int)
 
-    # 3. Convert epoch ms to UTC datetime & extract parts
     dt_utc = pd.to_datetime(df["time_ms"], unit="ms", utc=True, errors="coerce")
     df = df[dt_utc.notna()].copy()
     dt_utc = pd.to_datetime(df["time_ms"], unit="ms", utc=True)
@@ -88,7 +88,6 @@ def clean_and_transform(df: pd.DataFrame) -> pd.DataFrame:
     df["hour_utc"] = dt_utc.dt.hour.astype(int)
     df["day_of_week"] = dt_utc.dt.day_name()
 
-    # 4. Analytical features
     df["depth_category"] = pd.cut(
         df["depth_km"],
         bins=[-100.0, 70.0, 300.0, 1000.0],

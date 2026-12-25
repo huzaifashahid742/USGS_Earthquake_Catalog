@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+
 from config.settings import LOOKBACK_DAYS, MIN_MAGNITUDE
 from src.pipeline import run_pipeline
 
