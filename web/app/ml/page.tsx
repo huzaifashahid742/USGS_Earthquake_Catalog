@@ -34,11 +34,11 @@ export default function MlPredictorPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/predict`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
+     const res = await fetch("/api/predict", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(form),
+});
       if (!res.ok) throw new Error(`Prediction request failed (${res.status})`);
       const data = (await res.json()) as PredictionResponse;
       if (data.error) throw new Error(data.error);
