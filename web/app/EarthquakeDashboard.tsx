@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Activity,
   AlertTriangle,
   BarChart3,
+  Cpu,
   Database,
   Download,
   Globe2,
@@ -53,6 +55,31 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "catalog", label: "Catalog Table", icon: Table2 },
   { id: "validation", label: "Validation & ETL", icon: ShieldCheck },
 ];
+
+function KpiCard({
+  icon: Icon,
+  label,
+  value,
+  sub,
+  accent,
+}: {
+  icon: typeof Activity;
+  label: string;
+  value: string;
+  sub: string;
+  accent: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-5">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium text-slate-400">{label}</span>
+        <Icon className={`h-4 w-4 ${accent}`} />
+      </div>
+      <div className="mt-2 text-2xl font-bold text-white">{value}</div>
+      <div className="mt-1 text-xs text-slate-500">{sub}</div>
+    </div>
+  );
+}
 
 export function EarthquakeDashboard() {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
@@ -170,7 +197,6 @@ export function EarthquakeDashboard() {
 
   return (
     <div className="min-h-screen bg-[#060913] text-slate-100">
-      {/* Header & Navigation Tabs */}
       <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#060913]/90 backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-6 pt-4">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-4">
@@ -195,6 +221,13 @@ export function EarthquakeDashboard() {
             </div>
 
             <div className="flex items-center gap-2.5">
+              <Link
+                href="/ml"
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 text-sm font-medium text-amber-300 transition hover:bg-amber-500/20"
+              >
+                <Cpu className="h-4 w-4" />
+                ML Predictor
+              </Link>
               <button
                 onClick={() => loadEvents(days, minMag)}
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-800"
@@ -212,7 +245,6 @@ export function EarthquakeDashboard() {
             </div>
           </div>
 
-          {/* Tab Strip */}
           <nav className="-mb-px flex gap-1 overflow-x-auto">
             {TABS.map((tab) => {
               const Icon = tab.icon;
@@ -242,7 +274,6 @@ export function EarthquakeDashboard() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-6 py-6">
-        {/* Compact Global Controls */}
         <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/50 p-3.5">
           <select
             value={days}
@@ -319,7 +350,6 @@ export function EarthquakeDashboard() {
           </div>
         )}
 
-        {/* TAB 1: OVERVIEW */}
         {activeTab === "overview" && (
           <div className="space-y-6">
             <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -330,7 +360,6 @@ export function EarthquakeDashboard() {
             </section>
 
             <section className="grid gap-6 lg:grid-cols-3">
-              {/* Magnitude Histogram */}
               <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-5 lg:col-span-2">
                 <h2 className="text-sm font-semibold text-white">Magnitude Distribution</h2>
                 <p className="text-xs text-slate-400">Event frequency across Richter / moment bins</p>
@@ -350,7 +379,6 @@ export function EarthquakeDashboard() {
                 </div>
               </div>
 
-              {/* Depth Breakdown */}
               <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-5">
                 <h2 className="text-sm font-semibold text-white">Depth Regimes</h2>
                 <p className="text-xs text-slate-400">Share of shallow, intermediate & deep quakes</p>
@@ -378,7 +406,6 @@ export function EarthquakeDashboard() {
               </div>
             </section>
 
-            {/* Top Strongest Events */}
             <section className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-5">
               <div className="flex items-center justify-between">
                 <div>
@@ -418,7 +445,6 @@ export function EarthquakeDashboard() {
           </div>
         )}
 
-        {/* TAB 2: SPATIAL & DEPTH */}
         {activeTab === "spatial" && (
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
@@ -488,7 +514,6 @@ export function EarthquakeDashboard() {
               </div>
             </div>
 
-            {/* Live Inspector Sidebar */}
             <aside className="h-fit rounded-2xl border border-slate-800/80 bg-slate-900/60 p-5">
               <h2 className="text-sm font-semibold text-white">Event Inspector</h2>
               <p className="text-xs text-slate-400">Hover or click any point on the plots</p>
@@ -520,7 +545,6 @@ export function EarthquakeDashboard() {
           </div>
         )}
 
-        {/* TAB 3: CATALOG TABLE */}
         {activeTab === "catalog" && (
           <section className="overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/60">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-5 py-3.5">
@@ -590,7 +614,6 @@ export function EarthquakeDashboard() {
           </section>
         )}
 
-        {/* TAB 4: VALIDATION & ETL */}
         {activeTab === "validation" && (
           <div className="space-y-6">
             <section className="grid gap-4 md:grid-cols-3">
@@ -630,7 +653,9 @@ export function EarthquakeDashboard() {
                     <div key={`${item.event_id ?? "q"}-${idx}`} className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3.5 text-xs">
                       <p className="font-mono font-semibold text-amber-300">{item.event_id ?? "Missing event_id"}</p>
                       <ul className="mt-1 list-disc space-y-0.5 pl-4 text-slate-300">
-                        {item.reasons.map((r) => <li key={r}>{r}</li>)}
+                        {item.reasons.map((r, rIdx) => (
+                          <li key={`${r}-${rIdx}`}>{r}</li>
+                        ))}
                       </ul>
                     </div>
                   ))
@@ -641,65 +666,37 @@ export function EarthquakeDashboard() {
         )}
       </main>
 
-      {/* Event Detail Modal */}
       {selectedEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-950 p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+          onClick={() => setSelectedEvent(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 text-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className={`rounded-md border px-2 py-0.5 font-mono text-xs font-semibold ${getMagBadgeStyle(selectedEvent.mag)}`}>
-                    M {selectedEvent.mag?.toFixed(1) ?? "N/A"}
-                  </span>
-                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${getDepthPillStyle(selectedEvent.depth_category)}`}>
-                    {selectedEvent.depth_category}
-                  </span>
-                </div>
-                <h3 className="mt-2 text-lg font-semibold text-white">{selectedEvent.title}</h3>
+                <p className="font-mono text-xs text-sky-400">{selectedEvent.event_id}</p>
+                <h3 className="mt-1 font-semibold text-white">{selectedEvent.title}</h3>
               </div>
               <button
                 onClick={() => setSelectedEvent(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4 font-mono text-xs">
-              <div><p className="text-slate-500">Event ID</p><p className="text-white">{selectedEvent.event_id}</p></div>
-              <div><p className="text-slate-500">Time (UTC)</p><p className="text-white">{selectedEvent.event_time_utc.replace("T", " ").slice(0, 19)}</p></div>
-              <div><p className="text-slate-500">Latitude</p><p className="text-white">{selectedEvent.latitude.toFixed(4)}&deg;</p></div>
-              <div><p className="text-slate-500">Longitude</p><p className="text-white">{selectedEvent.longitude.toFixed(4)}&deg;</p></div>
-              <div><p className="text-slate-500">Depth</p><p className="text-white">{selectedEvent.depth_km.toFixed(1)} km</p></div>
-              <div><p className="text-slate-500">Tsunami Flag</p><p className={selectedEvent.tsunami ? "text-rose-400" : "text-emerald-400"}>{selectedEvent.tsunami ? "Yes" : "No"}</p></div>
+            <div className="mt-4 space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-xs">
+              <div className="flex justify-between"><span className="text-slate-500">Magnitude</span><span>{selectedEvent.mag ?? "N/A"}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Depth</span><span>{selectedEvent.depth_km.toFixed(1)} km</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Coordinates</span><span>{selectedEvent.latitude.toFixed(2)}, {selectedEvent.longitude.toFixed(2)}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Time (UTC)</span><span>{selectedEvent.event_time_utc}</span></div>
             </div>
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-function KpiCard({
-  icon: Icon,
-  label,
-  value,
-  sub,
-  accent,
-}: {
-  icon: typeof Activity;
-  label: string;
-  value: string;
-  sub: string;
-  accent: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-4">
-      <div className="flex items-center justify-between text-xs font-medium text-slate-400">
-        <span>{label}</span>
-        <Icon className={`h-4 w-4 ${accent}`} />
-      </div>
-      <p className="mt-2 text-2xl font-bold tracking-tight text-white">{value}</p>
-      <p className="mt-1 text-[11px] text-slate-500">{sub}</p>
     </div>
   );
 }
