@@ -6,7 +6,7 @@ import {
   extractRegion,
   QuarantinedEvent,
   toCsv,
-} from "../../../src/lib/earthquakes";
+} from "@/src/lib/earthquakes";
 
 interface UsgsFeature {
   id?: string;
@@ -48,10 +48,18 @@ export async function GET(req: NextRequest) {
   upstream.searchParams.set("minmagnitude", String(minmag));
   upstream.searchParams.set("orderby", "time");
 
-  const res = await fetch(upstream.toString(), {
-    next: { revalidate: 300 },
-    headers: { "User-Agent": "Earthquake-Catalog-UI/1.0" },
-  });
+  let res: Response;
+  try {
+    res = await fetch(upstream.toString(), {
+      next: { revalidate: 300 },
+      headers: { "User-Agent": "Earthquake-Catalog-UI/1.0" },
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Upstream USGS fetch failed" },
+      { status: 502 }
+    );
+  }
 
   if (!res.ok) {
     return NextResponse.json(
@@ -73,8 +81,8 @@ export async function GET(req: NextRequest) {
     const lat = typeof coords[1] === "number" ? coords[1] : Number(coords[1]);
     const depth = typeof coords[2] === "number" ? coords[2] : Number(coords[2]);
     const timeMs = typeof props.time === "number" ? props.time : Number(props.time);
-    const updatedMs =
-      props.updated === null || props.updated === undefined ? null : Number(props.updated);
+    const updatedRaw = props.updated == null ? null : Number(props.updated);
+    const updatedMs = updatedRaw !== null && Number.isFinite(updatedRaw) ? updatedRaw : null;
     const mag =
       props.mag === null || props.mag === undefined || Number.isNaN(Number(props.mag))
         ? null
@@ -102,7 +110,7 @@ export async function GET(req: NextRequest) {
       mag,
       mag_type: props.magType ?? null,
       time_ms: timeMs,
-      updated_ms: updatedMs && Number.isFinite(updatedMs) ? updatedMs : null,
+      updated_ms: updatedMs,
       tsunami: Number(props.tsunami ?? 0) === 1 ? 1 : 0,
       sig: props.sig ?? null,
       alert: props.alert ?? null,
